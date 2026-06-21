@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>대학탈출기 - 동아리 임원 관리페이지</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-container">
+    <header>
+      <div class="logo">
+        대학<span>탈출기</span> <small style="font-size:0.9rem; color:var(--text-secondary); margin-left:10px;">[임원전용]</small>
+      </div>
+      <div class="nav-links">
+        <a href="/" class="btn btn-secondary btn-sm">메인 화면으로</a>
+      </div>
+    </header>
+
+    <div class="panel">
+      <div class="panel-title">데이터 동기화 관리 (CSV Import / Export)</div>
+      
+      <div class="grid-2">
+        <div>
+          <h4>📥 CSV로 지원자 데이터 내보내기</h4>
+          <p style="color:var(--text-secondary); font-size:0.9rem; margin:10px 0 15px 0;">
+            현재 데이터베이스에 저장된 모든 부원(지원자) 리스트를 엑셀이나 구글 스프레드시트에서 열 수 있는 CSV 파일로 로컬 PC에 저장합니다.
+          </p>
+          <button class="btn btn-primary" onclick="exportCsv()">CSV 파일 다운로드</button>
+        </div>
+
+        <div>
+          <h4>📤 CSV 파일 업로드하여 데이터베이스 동기화</h4>
+          <p style="color:var(--text-secondary); font-size:0.9rem; margin:10px 0 15px 0;">
+            외부에서 편집한 CSV 파일을 업로드하여 기존 데이터를 일괄 업데이트하거나 새로운 부원을 대거 추가합니다.
+          </p>
+          
+          <div class="csv-drop-zone" id="csvDropZone" onclick="document.getElementById('csvFileInput').click()">
+            드래그 앤 드롭 또는 클릭하여 CSV 파일 선택
+            <input type="file" id="csvFileInput" accept=".csv" style="display:none;" onchange="handleCsvUpload(event)">
+          </div>
+          <div id="uploadStatus" style="margin-top:10px; font-size:0.9rem; font-weight:600;"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">동아리 지원자 및 부원 현황</div>
+      
+      <div class="admin-table-container">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>이름</th>
+              <th>학번</th>
+              <th>학과</th>
+              <th>선호 장르</th>
+              <th>선호 지역</th>
+              <th>가입 시각</th>
+            </tr>
+          </thead>
+          <tbody id="userTableBody">
+            <tr>
+              <td colspan="7" style="text-align:center; color:var(--text-muted);">부원 데이터를 불러오는 중입니다...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script src="admin.js"></script>
+</body>
+</html>
