@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>대학탈출기 - 고려대학교 방탈출 매칭 [데모 버전]</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <header>
+      <div class="logo">
+        대학<span>탈출기</span> <small style="font-size:0.75rem; color:var(--neon-purple); border:1px solid var(--neon-purple); padding:2px 6px; border-radius:4px; margin-left:8px;">데모 버전</small>
+      </div>
+      <div class="nav-links" id="navLinks" style="display: none;">
+        <span class="user-status" id="userBadge"></span>
+        <a href="admin.html" class="btn btn-secondary btn-sm" id="adminLink" style="display: none;">임원 관리페이지</a>
+        <button class="btn btn-secondary btn-sm" id="btnLogout">로그아웃</button>
+      </div>
+    </header>
+
+    <!-- Auth Wrapper (Login / Register) -->
+    <div class="auth-wrapper" id="authWrapper">
+      <div class="panel">
+        <div class="auth-tabs">
+          <div class="auth-tab active" id="tabLoginBtn" onclick="switchAuthTab('login')">로그인</div>
+          <div class="auth-tab" id="tabRegisterBtn" onclick="switchAuthTab('register')">회원가입</div>
+        </div>
+
+        <!-- Login Form -->
+        <form id="formLogin">
+          <div class="form-group">
+            <label for="loginUsername">아이디</label>
+            <input type="text" id="loginUsername" class="form-control" placeholder="아이디 입력" required>
+          </div>
+          <div class="form-group">
+            <label for="loginPassword">비밀번호</label>
+            <input type="password" id="loginPassword" class="form-control" placeholder="비밀번호 입력" required>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width: 100%;">로그인</button>
+        </form>
+
+        <!-- Register Form -->
+        <form id="formRegister" style="display: none;">
+          <div class="form-group">
+            <label for="regName">이름</label>
+            <input type="text" id="regName" class="form-control" placeholder="본명 입력" required>
+          </div>
+          <div class="form-group">
+            <label for="regStudentNumber">학번</label>
+            <input type="text" id="regStudentNumber" class="form-control" placeholder="예: 2021123456" required>
+          </div>
+          <div class="form-group">
+            <label for="regDepartment">학과</label>
+            <input type="text" id="regDepartment" class="form-control" placeholder="예: 컴퓨터학과" required>
+          </div>
+          <div class="form-group">
+            <label for="regUsername">아이디</label>
+            <input type="text" id="regUsername" class="form-control" placeholder="사용할 아이디" required>
+          </div>
+          <div class="form-group">
+            <label for="regPassword">비밀번호</label>
+            <input type="password" id="regPassword" class="form-control" placeholder="비밀번호 설정" required>
+          </div>
+          
+          <div class="form-group">
+            <label>선호 장르 선택</label>
+            <div class="checkbox-grid">
+              <div class="checkbox-item">
+                <input type="checkbox" id="genre_horror" value="공포" name="regGenres">
+                <label for="genre_horror">공포</label>
+              </div>
+              <div class="checkbox-item">
+                <input type="checkbox" id="genre_mystery" value="추리" name="regGenres">
+                <label for="genre_mystery">추리</label>
+              </div>
+              <div class="checkbox-item">
+                <input type="checkbox" id="genre_sentiment" value="감성" name="regGenres">
+                <label for="genre_sentiment">감성</label>
+              </div>
+              <div class="checkbox-item">
+                <input type="checkbox" id="genre_comedy" value="코믹" name="regGenres">
+                <label for="genre_comedy">코믹</label>
+              </div>
+              <div class="checkbox-item">
+                <input type="checkbox" id="genre_action" value="액션" name="regGenres">
+                <label for="genre_action">액션</label>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>선호 지역 선택</label>
+            <div class="checkbox-grid">
+              <div class="checkbox-item">
+                <input type="checkbox" id="region_gangnam" value="강남" name="regRegions">
+                <label for="region_gangnam">강남</label>
+              </div>
+              <div class="checkbox-item">
+                <input type="checkbox" id="region_hongdae" value="홍대" name="regRegions">
+                <label for="region_hongdae">홍대</label>
+              </div>
+              <div class="checkbox-item">
+                <input type="checkbox" id="region_sinchon" value="신촌" name="regRegions">
+                <label for="region_sinchon">신촌</label>
+              </div>
+              <div class="checkbox-item">
+                <input type="checkbox" id="region_daehakro" value="대학로" name="regRegions">
+                <label for="region_daehakro">대학로</label>
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width: 100%;">가입하기</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Dashboard Wrapper (Main Interface) -->
+    <div id="dashboardWrapper" style="display: none;">
+      <!-- Grid Layout -->
+      <div class="grid-2">
+        <!-- Left: Profile Panel -->
+        <div class="panel">
+          <div class="panel-title">내 프로필 정보</div>
+          <form id="formProfile">
+            <div class="form-group">
+              <label>이름 / 학번</label>
+              <input type="text" id="profNameNum" class="form-control" readonly style="background: rgba(255,255,255,0.05); color: var(--text-secondary);">
+            </div>
+            <div class="form-group">
+              <label for="profDept">소속 학과</label>
+              <input type="text" id="profDept" class="form-control" placeholder="학과 입력" required>
+            </div>
+            
+            <div class="form-group">
+              <label>선호 장르</label>
+              <div class="checkbox-grid">
+                <div class="checkbox-item">
+                  <input type="checkbox" id="prof_genre_horror" value="공포" name="profGenres">
+                  <label for="prof_genre_horror">공포</label>
+                </div>
+                <div class="checkbox-item">
+                  <input type="checkbox" id="prof_genre_mystery" value="추리" name="profGenres">
+                  <label for="prof_genre_mystery">추리</label>
+                </div>
+                <div class="checkbox-item">
+                  <input type="checkbox" id="prof_genre_sentiment" value="감성" name="profGenres">
+                  <label for="prof_genre_sentiment">감성</label>
+                </div>
+                <div class="checkbox-item">
+                  <input type="checkbox" id="prof_genre_comedy" value="코믹" name="profGenres">
+                  <label for="prof_genre_comedy">코믹</label>
+                </div>
+                <div class="checkbox-item">
+                  <input type="checkbox" id="prof_genre_action" value="액션" name="profGenres">
+                  <label for="prof_genre_action">액션</label>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>선호 지역</label>
+              <div class="checkbox-grid">
+                <div class="checkbox-item">
+                  <input type="checkbox" id="prof_region_gangnam" value="강남" name="profRegions">
+                  <label for="prof_region_gangnam">강남</label>
+                </div>
+                <div class="checkbox-item">
+                  <input type="checkbox" id="prof_region_hongdae" value="홍대" name="profRegions">
+                  <label for="prof_region_hongdae">홍대</label>
+                </div>
+                <div class="checkbox-item">
+                  <input type="checkbox" id="prof_region_sinchon" value="신촌" name="profRegions">
+                  <label for="prof_region_sinchon">신촌</label>
+                </div>
+                <div class="checkbox-item">
+                  <input type="checkbox" id="prof_region_daehakro" value="대학로" name="profRegions">
+                  <label for="prof_region_daehakro">대학로</label>
+                </div>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-accent" style="width: 100%;">프로필 저장하기</button>
+          </form>
+        </div>
+
+        <!-- Right: Matching Request Panel -->
+        <div class="panel">
+          <div class="panel-title">방탈출 매칭 예약하기</div>
+          
+          <!-- Matching Request Status Card (If pending) -->
+          <div class="matching-card" id="matchPendingCard" style="display: none;">
+            <div class="status-badge status-waiting" id="matchBadge">매칭 대기 중</div>
+            <div style="margin-top: 10px; font-size: 0.95rem;">
+              희망 날짜: <strong id="pendingDate"></strong><br>
+              희망 테마: <strong id="pendingTheme"></strong><br>
+              희망 장소: <strong id="pendingRegion"></strong> (<strong id="pendingTime"></strong>)
+            </div>
+            <div class="info-box pulse" id="matchingPulseBox" style="margin-top:15px; border-color:var(--crimson);">
+              서버 없이 구동되는 데모 버전입니다. **매칭 신청 5초 후** 가상의 고려대 부원 2명과 매칭이 자동으로 완료됩니다!
+            </div>
+          </div>
+
+          <!-- Matching Request Form -->
+          <form id="formMatchRequest">
+            <div class="form-group">
+              <label for="matchDate">희망 날짜</label>
+              <input type="date" id="matchDate" class="form-control" required>
+            </div>
+
+            <div class="form-group">
+              <label for="matchRegion">희망 지역</label>
+              <select id="matchRegion" class="form-control" required onchange="onMatchRegionChange()">
+                <option value="">지역을 선택해 주세요</option>
+                <option value="홍대">홍대</option>
+                <option value="강남">강남</option>
+                <option value="신촌">신촌</option>
+                <option value="대학로">대학로</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="matchTheme">희망 테마 선택 (지역 선택 시 추천 테마 로드)</label>
+              <select id="matchTheme" class="form-control" required>
+                <option value="">테마를 선택해 주세요</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="matchTime">희망 시간대</label>
+              <select id="matchTime" class="form-control" required>
+                <option value="">시간대를 선택해 주세요</option>
+                <option value="오전 (09:00 ~ 12:00)">오전 (09:00 ~ 12:00)</option>
+                <option value="오후 (12:00 ~ 18:00)">오후 (12:00 ~ 18:00)</option>
+                <option value="저녁 (18:00 ~ 23:00)">저녁 (18:00 ~ 23:00)</option>
+              </select>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%;">매칭 신청하기</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Realtime Chatting Panel -->
+      <div class="panel" id="chatPanel" style="display: none;">
+        <div class="panel-title">매칭 완료 소통 채팅방 [시뮬레이션]</div>
+        <div class="chat-container">
+          <!-- Sidebar -->
+          <div class="chat-sidebar">
+            <div class="sidebar-header">채팅방 목록</div>
+            <div class="room-list" id="roomList">
+              <!-- Dynamically populated room items -->
+            </div>
+          </div>
+          <!-- Main Chat Area -->
+          <div class="chat-main" id="chatMainArea" style="display: none;">
+            <div class="chat-header">
+              <span id="activeRoomName" style="font-weight:700;">대화창</span>
+              <span id="activeRoomDate" style="font-size:0.8rem; color:var(--text-secondary);"></span>
+            </div>
+            <div class="chat-messages-area" id="chatMessagesArea">
+              <!-- Chat messages will render here -->
+            </div>
+            <div class="chat-input-area">
+              <input type="text" id="chatInput" class="form-control" placeholder="메시지를 입력해 주세요..." onkeydown="if(event.key === 'Enter') sendChatMessage()">
+              <button class="btn btn-primary" onclick="sendChatMessage()">전송</button>
+            </div>
+          </div>
+          <!-- Placeholder when no room is selected -->
+          <div class="chat-main" id="chatPlaceholderArea" style="justify-content: center; align-items: center; color: var(--text-secondary);">
+            왼쪽 목록에서 활성화된 매칭 채팅방을 선택해 주세요.
+          </div>
+        </div>
+      </div>
+
+      <!-- Escape Room History / Clear logs -->
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-title" id="historyTitle">ㅇㅇ님이 체험 완료한 테마 기록</div>
+          
+          <form id="formCompleteTheme" style="display: flex; gap: 10px; margin-bottom: 20px;">
+            <input type="text" id="compThemeName" class="form-control" placeholder="직접 완료한 방탈출 테마명 입력" required>
+            <button type="submit" class="btn btn-accent" style="white-space: nowrap;">완료 기록 추가</button>
+          </form>
+
+          <div class="history-list" id="historyList">
+            <!-- Dynamically populated completed themes -->
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">매칭 서비스 이용 안내 [데모]</div>
+          <div class="info-box">
+            <h4>💡 대학탈출기 데모 매칭 규칙 안내</h4>
+            <p style="margin-top: 8px;">1. 이 사이트는 GitHub Pages용 **정적 샌드박스 데모 버전**입니다.</p>
+            <p style="margin-top: 4px;">2. 매칭을 예약하면 **5초 후에 가상의 매칭 메이트 2명**이 자동으로 지정되어 매칭이 성공적으로 끝납니다.</p>
+            <p style="margin-top: 4px;">3. 생성된 소통방에서 대화를 보내면, **가상의 고대 방탈출 동아리원들이 실시간으로 답장**을 보내며 장소/시간을 조율하는 시뮬레이션이 시작됩니다!</p>
+            <p style="margin-top: 4px;">4. 우측 상단의 '임원 관리페이지'에서는 로컬 저장소에 누적된 회원 정보를 확인하고 CSV 다운로드/업로드를 직접 테스트해 볼 수 있습니다.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
